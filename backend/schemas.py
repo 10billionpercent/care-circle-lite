@@ -168,6 +168,120 @@ class CaregiverResponse(BaseModel):
 
 # Tasks
 
+def validate_task_uuid(value, field_name: str, *, optional: bool = False):
+    if optional and value is None:
+        return None
+
+    if isinstance(value, UUID):
+        return value
+
+    if not isinstance(value, str) or not value.strip():
+        raise PydanticCustomError(
+            "missing_task_uuid",
+            f"{field_name} is required.",
+        )
+
+    try:
+        return UUID(value.strip())
+    except ValueError:
+        raise PydanticCustomError(
+            "invalid_task_uuid",
+            f"Invalid {field_name.lower()}. Please try again.",
+        )
+
+
+def validate_task_title(value: str) -> str:
+    if not isinstance(value, str):
+        raise PydanticCustomError(
+            "invalid_task_title",
+            "Task title must be text.",
+        )
+
+    value = value.strip()
+
+    if not value:
+        raise PydanticCustomError(
+            "empty_task_title",
+            "Task title is required.",
+        )
+
+    return value
+
+
+def validate_task_description(value: str | None) -> str | None:
+    if value is None:
+        return None
+
+    if not isinstance(value, str):
+        raise PydanticCustomError(
+            "invalid_task_description",
+            "Description must be text.",
+        )
+
+    value = value.strip()
+
+    return value or None
+
+
+def validate_task_type(value):
+    if isinstance(value, TaskType):
+        return value
+
+    if not isinstance(value, str) or not value.strip():
+        raise PydanticCustomError(
+            "missing_task_type",
+            "Please select a task type.",
+        )
+
+    try:
+        return TaskType(value.strip().lower())
+    except ValueError:
+        raise PydanticCustomError(
+            "invalid_task_type",
+            "Please select a valid task type.",
+        )
+
+
+from datetime import datetime, timezone
+from pydantic_core import PydanticCustomError
+
+
+def validate_task_datetime(value):
+    if value is None or (isinstance(value, str) and not value.strip()):
+        raise PydanticCustomError(
+            "missing_task_datetime",
+            "Due date and time is required.",
+        )
+
+    try:
+        if isinstance(value, str):
+            value = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+
+        if not isinstance(value, datetime):
+            raise ValueError
+
+    except (ValueError, TypeError):
+        raise PydanticCustomError(
+            "invalid_task_datetime",
+            "Please enter a valid date and time.",
+        )
+
+    # Treat timezone-naive datetimes as UTC
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    else:
+        value = value.astimezone(timezone.utc)
+
+    # Integrity check
+    if value <= datetime.now(timezone.utc):
+        raise PydanticCustomError(
+            "past_task_datetime",
+            "Due date and time must be in the future.",
+        )
+
+    return value
+
+
 class TaskCreate(BaseModel):
     recipient_id: UUID
     assigned_to_id: UUID | None = None
@@ -175,6 +289,40 @@ class TaskCreate(BaseModel):
     description: str | None = None
     task_type: TaskType = TaskType.OTHER
     due_at: datetime
+
+    @field_validator("recipient_id", mode="before")
+    @classmethod
+    def validate_recipient_id(cls, value):
+        return validate_task_uuid(value, "Recipient ID")
+
+    @field_validator("assigned_to_id", mode="before")
+    @classmethod
+    def validate_assigned_to_id(cls, value):
+        return validate_task_uuid(
+            value,
+            "Caregiver",
+            optional=True,
+        )
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value):
+        return validate_task_title(value)
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value):
+        return validate_task_description(value)
+
+    @field_validator("task_type", mode="before")
+    @classmethod
+    def validate_type(cls, value):
+        return validate_task_type(value)
+
+    @field_validator("due_at", mode="before")
+    @classmethod
+    def validate_due_at(cls, value):
+        return validate_task_datetime(value)
 
 
 class TaskUpdate(BaseModel):
@@ -184,9 +332,52 @@ class TaskUpdate(BaseModel):
     due_at: datetime | None = None
     assigned_to_id: UUID | None = None
 
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value):
+        if value is None:
+            return None
+
+        return validate_task_title(value)
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value):
+        return validate_task_description(value)
+
+    @field_validator("task_type", mode="before")
+    @classmethod
+    def validate_type(cls, value):
+        if value is None:
+            return None
+
+        return validate_task_type(value)
+
+    @field_validator("due_at", mode="before")
+    @classmethod
+    def validate_due_at(cls, value):
+        if value is None:
+            return None
+
+        return validate_task_datetime(value)
+
+    @field_validator("assigned_to_id", mode="before")
+    @classmethod
+    def validate_assigned_to_id(cls, value):
+        return validate_task_uuid(
+            value,
+            "Caregiver",
+            optional=True,
+        )
+
 
 class TaskComplete(BaseModel):
     completed_by_id: UUID
+
+    @field_validator("completed_by_id", mode="before")
+    @classmethod
+    def validate_completed_by_id(cls, value):
+        return validate_task_uuid(value, "Caregiver")
 
 
 class TaskResponse(BaseModel):

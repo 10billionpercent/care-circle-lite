@@ -1,4 +1,3 @@
-
 from datetime import date, datetime, timedelta, timezone
 
 from database import SessionLocal
@@ -130,12 +129,13 @@ def seed():
 
         now = datetime.now(timezone.utc)
 
+        # Tasks distributed across past, today, and future
         seed_tasks = [
             {
                 "title": "Pick up medication",
                 "description": "Collect Fumiko's prescription from the pharmacy.",
                 "task_type": TaskType.MEDICATION,
-                "due_at": now - timedelta(hours=2),
+                "due_at": now - timedelta(days=1, hours=2),
                 "assigned_to": "Kyo Sohma",
                 "status": TaskStatus.PENDING,
             },
@@ -143,7 +143,7 @@ def seed():
                 "title": "Doctor's appointment",
                 "description": "Accompany Fumiko to her scheduled check-up.",
                 "task_type": TaskType.APPOINTMENT,
-                "due_at": now + timedelta(hours=3),
+                "due_at": now + timedelta(days=2, hours=3),
                 "assigned_to": "Tohru Honda",
                 "status": TaskStatus.PENDING,
             },
@@ -151,7 +151,7 @@ def seed():
                 "title": "Prepare lunch",
                 "description": "Prepare lunch and make sure Fumiko has eaten.",
                 "task_type": TaskType.OTHER,
-                "due_at": now + timedelta(hours=1),
+                "due_at": now + timedelta(hours=2),
                 "assigned_to": "Yuki Sohma",
                 "status": TaskStatus.PENDING,
             },
@@ -159,7 +159,7 @@ def seed():
                 "title": "Daily check-in",
                 "description": "Check in with Fumiko and see how she is feeling.",
                 "task_type": TaskType.CHECK_IN,
-                "due_at": now + timedelta(hours=4),
+                "due_at": now + timedelta(days=1),
                 "assigned_to": "Machi Kuragi",
                 "status": TaskStatus.PENDING,
             },
@@ -167,21 +167,21 @@ def seed():
                 "title": "Evening medication",
                 "description": "Help Fumiko take her evening medication.",
                 "task_type": TaskType.MEDICATION,
-                "due_at": now - timedelta(hours=1),
+                "due_at": now - timedelta(days=1, hours=1),
                 "assigned_to": "Akito Sohma",
                 "status": TaskStatus.COMPLETED,
                 "completed_by": "Akito Sohma",
-                "completed_at": now,
+                "completed_at": now - timedelta(days=1),
             },
             {
                 "title": "Buy groceries",
                 "description": "Pick up fresh groceries for the household.",
                 "task_type": TaskType.OTHER,
-                "due_at": now - timedelta(minutes=30),
+                "due_at": now - timedelta(days=2),
                 "assigned_to": "Ayame Sohma",
                 "status": TaskStatus.COMPLETED,
                 "completed_by": "Ayame Sohma",
-                "completed_at": now,
+                "completed_at": now - timedelta(days=2),
             },
         ]
 
