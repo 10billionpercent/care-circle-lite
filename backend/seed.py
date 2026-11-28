@@ -1,5 +1,5 @@
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from database import SessionLocal
 from models import CareRecipient, Caregiver, Task, TaskStatus, TaskType
@@ -21,28 +21,109 @@ def seed():
             return
 
         # Care recipient
-        recipient = CareRecipient(name="Sayo Honda")
+        recipient = CareRecipient(
+            name="Sayo Honda",
+            date_of_birth=date(1954, 3, 14),
+            medical_conditions="Arthritis, hypertension",
+            allergies="Peanuts",
+            care_notes=(
+                "Has reduced mobility and prefers home-cooked meals. "
+                "May need assistance with errands and appointments."
+            ),
+        )
         db.add(recipient)
         db.flush()
 
         # Caregivers
-        caregiver_names = [
-            "Kyo Sohma",
-            "Tohru Honda",
-            "Yuki Sohma",
-            "Machi Kuragi",
-            "Ayame Sohma",
-            "Akito Sohma",
+        caregiver_profiles = [
+            {
+                "name": "Kyo Sohma",
+                "occupation": "Mechanic",
+                "availablity": (
+                    "Works at an auto repair shop during the day. "
+                    "Usually available in the evenings, but may have "
+                    "occasional overtime."
+                ),
+                "caregiver_notes": (
+                    "Prefers practical, hands-on tasks and errands. "
+                    "Avoid scheduling tasks during workshop hours."
+                ),
+            },
+            {
+                "name": "Tohru Honda",
+                "occupation": "Doctor",
+                "availablity": (
+                    "Works hospital shifts. Availability varies depending "
+                    "on shift timings. Usually able to help on some "
+                    "weekday evenings or days off."
+                ),
+                "caregiver_notes": (
+                    "Comfortable helping with appointments and health-related "
+                    "coordination, but should not be assumed to be available "
+                    "just because of her profession."
+                ),
+            },
+            {
+                "name": "Yuki Sohma",
+                "occupation": "Chef",
+                "availablity": (
+                    "Restaurant kitchen shifts can be demanding. "
+                    "Usually has more availability on selected mornings "
+                    "or days off."
+                ),
+                "caregiver_notes": (
+                    "Enjoys preparing meals and planning food-related tasks. "
+                    "Needs advance notice for commitments."
+                ),
+            },
+            {
+                "name": "Machi Kuragi",
+                "occupation": "Master's student",
+                "availablity": (
+                    "Balances coursework, research and deadlines. "
+                    "Generally available during selected evenings, "
+                    "but availability varies during busy academic periods."
+                ),
+                "caregiver_notes": (
+                    "Prefers manageable tasks with predictable timings "
+                    "and advance notice."
+                ),
+            },
+            {
+                "name": "Ayame Sohma",
+                "occupation": "Actor",
+                "availablity": (
+                    "Has irregular work hours due to rehearsals, shoots "
+                    "and other professional commitments. Availability "
+                    "changes week to week."
+                ),
+                "caregiver_notes": (
+                    "Can help with errands when his schedule permits. "
+                    "Confirm availability before assigning time-sensitive tasks."
+                ),
+            },
+            {
+                "name": "Akito Sohma",
+                "occupation": "Real estate investor & property manager",
+                "availablity": (
+                    "Generally flexible schedule, but availability can change "
+                    "unexpectedly due to tenant issues or property-related matters."
+                ),
+                "caregiver_notes": (
+                    "Handles property operations and tenant matters. Can help "
+                    "with planned tasks but may have unexpected commitments."
+                ),
+            },
         ]
 
         caregivers = {}
 
-        for name in caregiver_names:
-            caregiver = Caregiver(name=name)
+        for profile in caregiver_profiles:
+            caregiver = Caregiver(**profile)
             db.add(caregiver)
             db.flush()
 
-            caregivers[name] = caregiver
+            caregivers[caregiver.name] = caregiver
 
             # Link caregiver to Sayo
             recipient.caregivers.append(caregiver)
@@ -63,7 +144,7 @@ def seed():
                 "description": "Accompany Sayo to her scheduled check-up.",
                 "task_type": TaskType.APPOINTMENT,
                 "due_at": now + timedelta(hours=3),
-                "assigned_to": "Yuki Sohma",
+                "assigned_to": "Tohru Honda",
                 "status": TaskStatus.PENDING,
             },
             {
@@ -71,7 +152,7 @@ def seed():
                 "description": "Prepare lunch and make sure Sayo has eaten.",
                 "task_type": TaskType.OTHER,
                 "due_at": now + timedelta(hours=1),
-                "assigned_to": "Tohru Honda",
+                "assigned_to": "Yuki Sohma",
                 "status": TaskStatus.PENDING,
             },
             {

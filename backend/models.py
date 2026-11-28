@@ -1,10 +1,10 @@
-
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from enum import Enum
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     Column,
+    Date,
     DateTime,
     Enum as SAEnum,
     ForeignKey,
@@ -58,6 +58,20 @@ class CareRecipient(Base):
         PGUUID(as_uuid=True), primary_key=True, default=uuid4
     )
     name: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    date_of_birth: Mapped[date | None] = mapped_column(
+        Date, nullable=True
+    )
+    medical_conditions: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+    allergies: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+    care_notes: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -80,6 +94,19 @@ class Caregiver(Base):
         PGUUID(as_uuid=True), primary_key=True, default=uuid4
     )
     name: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    occupation: Mapped[str | None] = mapped_column(
+        String(150), nullable=True
+    )
+    availability: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+        default="Generally available in the evenings",
+    )
+    caregiver_notes: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
