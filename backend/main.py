@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from coolswagger import coolswagger_router
 
-from routers import recipients, caregivers, tasks
+from routers import recipients, caregivers, tasks, assistant
 
 
 app = FastAPI(
@@ -97,6 +97,7 @@ app.include_router(
 app.include_router(recipients.router)
 app.include_router(caregivers.router)
 app.include_router(tasks.router)
+app.include_router(assistant.router)
 
 
 @app.get("/")
