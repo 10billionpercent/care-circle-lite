@@ -22,7 +22,7 @@ def seed():
 
         # Care recipient
         recipient = CareRecipient(
-            name="Sayo Honda",
+            name="Fumiko Honda",
             date_of_birth=date(1954, 3, 14),
             medical_conditions="Arthritis, hypertension",
             allergies="Peanuts",
@@ -39,7 +39,7 @@ def seed():
             {
                 "name": "Kyo Sohma",
                 "occupation": "Mechanic",
-                "availablity": (
+                "availability": (
                     "Works at an auto repair shop during the day. "
                     "Usually available in the evenings, but may have "
                     "occasional overtime."
@@ -52,7 +52,7 @@ def seed():
             {
                 "name": "Tohru Honda",
                 "occupation": "Doctor",
-                "availablity": (
+                "availability": (
                     "Works hospital shifts. Availability varies depending "
                     "on shift timings. Usually able to help on some "
                     "weekday evenings or days off."
@@ -66,7 +66,7 @@ def seed():
             {
                 "name": "Yuki Sohma",
                 "occupation": "Chef",
-                "availablity": (
+                "availability": (
                     "Restaurant kitchen shifts can be demanding. "
                     "Usually has more availability on selected mornings "
                     "or days off."
@@ -79,7 +79,7 @@ def seed():
             {
                 "name": "Machi Kuragi",
                 "occupation": "Master's student",
-                "availablity": (
+                "availability": (
                     "Balances coursework, research and deadlines. "
                     "Generally available during selected evenings, "
                     "but availability varies during busy academic periods."
@@ -92,7 +92,7 @@ def seed():
             {
                 "name": "Ayame Sohma",
                 "occupation": "Actor",
-                "availablity": (
+                "availability": (
                     "Has irregular work hours due to rehearsals, shoots "
                     "and other professional commitments. Availability "
                     "changes week to week."
@@ -105,7 +105,7 @@ def seed():
             {
                 "name": "Akito Sohma",
                 "occupation": "Real estate investor & property manager",
-                "availablity": (
+                "availability": (
                     "Generally flexible schedule, but availability can change "
                     "unexpectedly due to tenant issues or property-related matters."
                 ),
@@ -125,7 +125,7 @@ def seed():
 
             caregivers[caregiver.name] = caregiver
 
-            # Link caregiver to Sayo
+            # Link caregiver to Fumiko
             recipient.caregivers.append(caregiver)
 
         now = datetime.now(timezone.utc)
@@ -133,7 +133,7 @@ def seed():
         seed_tasks = [
             {
                 "title": "Pick up medication",
-                "description": "Collect Sayo's prescription from the pharmacy.",
+                "description": "Collect Fumiko's prescription from the pharmacy.",
                 "task_type": TaskType.MEDICATION,
                 "due_at": now - timedelta(hours=2),
                 "assigned_to": "Kyo Sohma",
@@ -141,7 +141,7 @@ def seed():
             },
             {
                 "title": "Doctor's appointment",
-                "description": "Accompany Sayo to her scheduled check-up.",
+                "description": "Accompany Fumiko to her scheduled check-up.",
                 "task_type": TaskType.APPOINTMENT,
                 "due_at": now + timedelta(hours=3),
                 "assigned_to": "Tohru Honda",
@@ -149,7 +149,7 @@ def seed():
             },
             {
                 "title": "Prepare lunch",
-                "description": "Prepare lunch and make sure Sayo has eaten.",
+                "description": "Prepare lunch and make sure Fumiko has eaten.",
                 "task_type": TaskType.OTHER,
                 "due_at": now + timedelta(hours=1),
                 "assigned_to": "Yuki Sohma",
@@ -157,7 +157,7 @@ def seed():
             },
             {
                 "title": "Daily check-in",
-                "description": "Check in with Sayo and see how she is feeling.",
+                "description": "Check in with Fumiko and see how she is feeling.",
                 "task_type": TaskType.CHECK_IN,
                 "due_at": now + timedelta(hours=4),
                 "assigned_to": "Machi Kuragi",
@@ -165,7 +165,7 @@ def seed():
             },
             {
                 "title": "Evening medication",
-                "description": "Help Sayo take her evening medication.",
+                "description": "Help Fumiko take her evening medication.",
                 "task_type": TaskType.MEDICATION,
                 "due_at": now - timedelta(hours=1),
                 "assigned_to": "Akito Sohma",

@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "coolswagger>=0.1.2",
     "fastapi[standard]>=0.165.0",
     "psycopg[binary]>=3.3.9",
     "sqlalchemy>=2.1.9",

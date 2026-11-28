@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from pydantic_core import PydanticCustomError
 
 from models import TaskStatus, TaskType
@@ -32,6 +32,45 @@ class CareRecipientCreate(BaseModel):
 
         return value
 
+    @field_validator("date_of_birth", mode="before")
+    @classmethod
+    def validate_dob_input(cls, value):
+        if isinstance(value, date):
+            return value
+
+        if isinstance(value, str):
+            value = value.strip()
+
+            if not value:
+                raise PydanticCustomError(
+                "dob_required",
+                "Date of birth is required.",
+            )
+
+            try:
+                return date.fromisoformat(value)
+            except ValueError:
+                raise PydanticCustomError(
+                    "invalid_dob",
+                    "Please enter a valid date of birth in YYYY-MM-DD format.",
+                )
+
+        raise PydanticCustomError(
+            "invalid_dob",
+            "Please enter a valid date of birth in YYYY-MM-DD format.",
+        )
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def validate_dob_not_future(cls, value: date) -> date:
+        if value > date.today():
+            raise PydanticCustomError(
+                "future_dob",
+                "Date of birth cannot be in the future.",
+            )
+
+        return value
+
 
 class CareRecipientResponse(BaseModel):
     id: UUID
@@ -48,7 +87,41 @@ class CareRecipientResponse(BaseModel):
 # Caregivers
 
 class CaregiverLink(BaseModel):
-    caregiver_ids: list[UUID] = Field(min_length=1)
+    caregiver_ids: list[UUID]
+
+    @field_validator("caregiver_ids", mode="before")
+    @classmethod
+    def validate_caregiver_ids(cls, value):
+        if not isinstance(value, list):
+            raise PydanticCustomError(
+                "invalid_caregiver_ids",
+                "Please select caregivers to link.",
+            )
+
+        if not value:
+            raise PydanticCustomError(
+                "empty_caregiver_ids",
+                "Please select at least one caregiver.",
+            )
+
+        validated_ids = []
+
+        for caregiver_id in value:
+            if not isinstance(caregiver_id, str) or not caregiver_id.strip():
+                raise PydanticCustomError(
+                    "missing_caregiver_id",
+                    "Please select a caregiver.",
+                )
+
+            try:
+                validated_ids.append(UUID(caregiver_id.strip()))
+            except ValueError:
+                raise PydanticCustomError(
+                    "invalid_caregiver_id",
+                    "One or more selected caregivers are invalid. Please try again.",
+                )
+
+        return validated_ids
 
 
 class CaregiverCreate(BaseModel):
