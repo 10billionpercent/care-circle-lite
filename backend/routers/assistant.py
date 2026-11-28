@@ -1,15 +1,16 @@
 import json
 import time
 from uuid import UUID
+from pydantic import BaseModel
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import desc 
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from sqlalchemy import desc
 from sqlalchemy.orm import Session
+import logging
 
 from database import get_db
-from ai.config import client, MODEL
+from ai.config import client, MODELS
 from ai.prompts import SYSTEM_PROMPT
 from ai.context_builder import build_context
 from models import AIInteraction
@@ -22,6 +23,25 @@ router = APIRouter(prefix="/assistant", tags=["Assistant"])
 class AskRequest(BaseModel):
     recipient_id: UUID
     question: str
+
+
+def is_retryable_error(exc: Exception) -> bool:
+    """Determine whether trying another model could help."""
+
+    status_code = getattr(exc, "status_code", None)
+
+    if status_code == 429 or (status_code and status_code >= 500):
+        return True
+
+    retryable_errors = {
+        "APIConnectionError",
+        "APITimeoutError",
+        "InternalServerError",
+        "RateLimitError",
+        "NotFoundError",
+    }
+
+    return type(exc).__name__ in retryable_errors
 
 
 @router.post("/ask")
@@ -48,51 +68,85 @@ def ask(request: AskRequest, db: Session = Depends(get_db)):
     def generate():
         start_time = time.perf_counter()
         answer_parts = []
+        selected_model = None
+
+        for model in MODELS:
+            model_answer_parts = []
+
+            try:
+                stream = client.chat.completions.create(
+                    model=model,
+                    messages=messages,
+                    stream=True,
+                )
+
+                for chunk in stream:
+                    content = chunk.choices[0].delta.content
+
+                    if content:
+                        model_answer_parts.append(content)
+
+                        yield (
+                            "event: token\n"
+                            f"data: {json.dumps({'text': content})}\n\n"
+                        )
+
+                # The model completed successfully
+                answer_parts = model_answer_parts
+                selected_model = model
+                break
+
+            except Exception as exc:
+                # If this model already produced tokens, we cannot safely
+                # switch models without duplicating or contradicting output.
+                logging.exception("Model %s failed", model)
+                if model_answer_parts:
+                    break
+
+                if not is_retryable_error(exc):
+                    logging.error("Non-retryable error. Stopping fallback.")
+                    break
+
+                # Otherwise, move on to the next model.
+                logging.warning("Retryable error. Trying next model...")
+                continue
+
+        if selected_model is None:
+            logging.error("All models failed. Models attempted: %s", MODELS)
+            yield (
+                "event: error\n"
+                f"data: {json.dumps({'message': 'Unable to generate a response.'})}\n\n"
+            )
+            return
+
+        answer = "".join(answer_parts)
+        latency_ms = int((time.perf_counter() - start_time) * 1000)
 
         try:
-            stream = client.chat.completions.create(
-                model=MODEL,
-                messages=messages,
-                stream=True,
-            )
-
-            for chunk in stream:
-                content = chunk.choices[0].delta.content
-
-                if content:
-                    answer_parts.append(content)
-
-                    yield (
-                        "event: token\n"
-                        f"data: {json.dumps({'text': content})}\n\n"
-                    )
-
-            answer = "".join(answer_parts)
-            latency_ms = int((time.perf_counter() - start_time) * 1000)
-
             interaction = AIInteraction(
                 question=request.question,
                 context=context,
                 answer=answer,
-                model=MODEL,
+                model=selected_model,
                 latency_ms=latency_ms,
             )
 
             db.add(interaction)
             db.commit()
 
-            yield (
-                "event: done\n"
-                f"data: {json.dumps({'latency_ms': latency_ms})}\n\n"
-            )
-
         except Exception:
             db.rollback()
 
             yield (
                 "event: error\n"
-                f"data: {json.dumps({'message': 'Unable to generate a response.'})}\n\n"
+                f"data: {json.dumps({'message': 'Unable to save interaction.'})}\n\n"
             )
+            return
+
+        yield (
+            "event: done\n"
+            f"data: {json.dumps({'latency_ms': latency_ms, 'model': selected_model})}\n\n"
+        )
 
     return StreamingResponse(
         generate(),
@@ -102,6 +156,7 @@ def ask(request: AskRequest, db: Session = Depends(get_db)):
             "X-Accel-Buffering": "no",
         },
     )
+
 
 @router.get("/logs", response_model=list[AIInteractionLog])
 def get_interaction_logs(
@@ -118,6 +173,7 @@ def get_interaction_logs(
     )
 
     return logs
+
 
 @router.get("/logs/{interaction_id}", response_model=AIInteractionDetail)
 def get_interaction_log(
