@@ -26,7 +26,7 @@ def seed():
             date_of_birth=date(1954, 3, 14),
             medical_conditions="Arthritis, hypertension",
             allergies="Peanuts",
-            care_notes=(
+            care_guide=(
                 "Has reduced mobility and prefers home-cooked meals. "
                 "May need assistance with errands and appointments."
             ),
@@ -44,7 +44,7 @@ def seed():
                     "Usually available in the evenings, but may have "
                     "occasional overtime."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Prefers practical, hands-on tasks and errands. "
                     "Avoid scheduling tasks during workshop hours."
                 ),
@@ -57,7 +57,7 @@ def seed():
                     "on shift timings. Usually able to help on some "
                     "weekday evenings or days off."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Comfortable helping with appointments and health-related "
                     "coordination, but should not be assumed to be available "
                     "just because of her profession."
@@ -71,7 +71,7 @@ def seed():
                     "Usually has more availability on selected mornings "
                     "or days off."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Enjoys preparing meals and planning food-related tasks. "
                     "Needs advance notice for commitments."
                 ),
@@ -84,7 +84,7 @@ def seed():
                     "Generally available during selected evenings, "
                     "but availability varies during busy academic periods."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Prefers manageable tasks with predictable timings "
                     "and advance notice."
                 ),
@@ -97,7 +97,7 @@ def seed():
                     "and other professional commitments. Availability "
                     "changes week to week."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Can help with errands when his schedule permits. "
                     "Confirm availability before assigning time-sensitive tasks."
                 ),
@@ -109,7 +109,7 @@ def seed():
                     "Generally flexible schedule, but availability can change "
                     "unexpectedly due to tenant issues or property-related matters."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Handles property operations and tenant matters. Can help "
                     "with planned tasks but may have unexpected commitments."
                 ),

@@ -17,7 +17,7 @@ class CareRecipientCreate(BaseModel):
     date_of_birth: date
     medical_conditions: str | None = None
     allergies: str | None = None
-    care_notes: str | None = None
+    care_guide: str | None = None
 
     @field_validator("name")
     @classmethod
@@ -78,7 +78,7 @@ class CareRecipientResponse(BaseModel):
     date_of_birth: date
     medical_conditions: str | None
     allergies: str | None
-    care_notes: str | None
+    care_guide: str | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -127,7 +127,7 @@ class CaregiverLink(BaseModel):
 class CaregiverCreate(BaseModel):
     name: str
     availability: str = DEFAULT_AVAILABILITY
-    caregiver_notes: str | None = None
+    strengths: str | None = None
 
     @field_validator("name")
     @classmethod
@@ -160,7 +160,7 @@ class CaregiverResponse(BaseModel):
     id: UUID
     name: str
     availability: str
-    caregiver_notes: str | None
+    strengths: str | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
