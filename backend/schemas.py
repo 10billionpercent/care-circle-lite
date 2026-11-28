@@ -403,3 +403,25 @@ class TodayResponse(BaseModel):
     overdue: list[TaskResponse]
     due: list[TaskResponse]
     done: list[TaskResponse]
+
+# AI interaction log endpoints
+
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
+
+class AIInteractionLog(BaseModel):
+    id: UUID
+    question: str
+    model: str
+    latency_ms: int
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AIInteractionDetail(AIInteractionLog):
+    context: dict
+    answer: str

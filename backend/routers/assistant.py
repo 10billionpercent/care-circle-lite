@@ -1,9 +1,9 @@
-
 import json
 import time
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import desc 
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -13,6 +13,7 @@ from ai.config import client, MODEL
 from ai.prompts import SYSTEM_PROMPT
 from ai.context_builder import build_context
 from models import AIInteraction
+from schemas import AIInteractionLog, AIInteractionDetail
 
 
 router = APIRouter(prefix="/assistant", tags=["Assistant"])
@@ -101,3 +102,34 @@ def ask(request: AskRequest, db: Session = Depends(get_db)):
             "X-Accel-Buffering": "no",
         },
     )
+
+@router.get("/logs", response_model=list[AIInteractionLog])
+def get_interaction_logs(
+    db: Session = Depends(get_db),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+):
+    logs = (
+        db.query(AIInteraction)
+        .order_by(desc(AIInteraction.created_at))
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    return logs
+
+@router.get("/logs/{interaction_id}", response_model=AIInteractionDetail)
+def get_interaction_log(
+    interaction_id: UUID,
+    db: Session = Depends(get_db),
+):
+    interaction = db.get(AIInteraction, interaction_id)
+
+    if interaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="AI interaction log not found.",
+        )
+
+    return interaction
