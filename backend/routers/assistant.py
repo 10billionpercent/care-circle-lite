@@ -8,12 +8,14 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 import logging
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from database import get_db
 from ai.config import client, MODELS
-from ai.prompts import SYSTEM_PROMPT
+from ai.prompts import SYSTEM_PROMPT, ENCOURAGEMENT_PROMPT
 from ai.context_builder import build_context
-from models import AIInteraction
+from models import AIInteraction, EncouragementCache
 from schemas import AIInteractionLog, AIInteractionDetail
 
 
@@ -189,3 +191,95 @@ def get_interaction_log(
         )
 
     return interaction
+
+@router.get("/encouragement")
+def get_encouragement(db: Session = Depends(get_db)):
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+
+    # Return today's cached message if it exists
+    cached = db.get(EncouragementCache, today)
+
+    if cached:
+        return {
+            "message": cached.message,
+            "model": cached.model,
+            "generated_for": cached.generated_for.isoformat(),
+            "cached": True,
+        }
+
+    # Generate a message using the model fallback chain
+    for model in MODELS:
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": ENCOURAGEMENT_PROMPT,
+                    }
+                ],
+                stream=False,
+            )
+
+            message = response.choices[0].message.content
+
+            if not message or not message.strip():
+                logging.warning(
+                    "Model %s returned an empty encouragement message.",
+                    model,
+                )
+                continue
+
+            message = message.strip()
+
+        except Exception as exc:
+            logging.exception(
+                "Encouragement generation failed with model %s",
+                model,
+            )
+
+            if not is_retryable_error(exc):
+                break
+
+            logging.warning("Trying next model for encouragement...")
+            continue
+
+        # Save the generated message separately from model generation
+        cache = EncouragementCache(
+            generated_for=today,
+            message=message,
+            model=model,
+        )
+
+        try:
+            db.add(cache)
+            db.commit()
+            db.refresh(cache)
+
+        except IntegrityError:
+            db.rollback()
+
+            # Another concurrent request may have generated today's message
+            cached = db.get(EncouragementCache, today)
+
+            if cached:
+                return {
+                    "message": cached.message,
+                    "model": cached.model,
+                    "generated_for": cached.generated_for.isoformat(),
+                    "cached": True,
+                }
+
+            raise
+
+        return {
+            "message": cache.message,
+            "model": cache.model,
+            "generated_for": cache.generated_for.isoformat(),
+            "cached": False,
+        }
+
+    raise HTTPException(
+        status_code=503,
+        detail="Unable to generate an encouragement message.",
+    )

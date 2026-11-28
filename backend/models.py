@@ -228,3 +228,15 @@ class AIInteraction(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
+
+class EncouragementCache(Base):
+    __tablename__ = "encouragement_cache"
+
+    generated_for = Column(Date, primary_key=True)
+    message = Column(Text, nullable=False)
+    model = Column(String, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
