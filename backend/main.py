@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from coolswagger import coolswagger_router
 
-from routers import caregivers, recipients, tasks
+from routers import recipients
 
 
 app = FastAPI(
@@ -21,8 +21,6 @@ app.include_router(
 
 # Register routers
 app.include_router(recipients.router)
-app.include_router(caregivers.router)
-app.include_router(tasks.router)
 
 
 @app.get("/")
