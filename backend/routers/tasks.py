@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
-
+from sqlalchemy import update
 from database import get_db
 from models import (
     Caregiver,
@@ -368,9 +368,25 @@ async def complete_task(
 
     raise_validation_errors(errors)
 
-    task.status = TaskStatus.COMPLETED
-    task.completed_by_id = payload.completed_by_id
-    task.completed_at = datetime.now(timezone.utc)
+    result = db.execute(
+        update(Task)
+        .where(
+            Task.id == task_id,
+            Task.status == TaskStatus.PENDING,
+        )
+        .values(
+            status=TaskStatus.COMPLETED,
+            completed_by_id=payload.completed_by_id,
+            completed_at=datetime.now(timezone.utc),
+        )
+    )
+
+    if result.rowcount == 0:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Task is already completed",
+        )
 
     db.commit()
     db.refresh(task)
