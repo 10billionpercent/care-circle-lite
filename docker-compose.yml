@@ -30,6 +30,28 @@ services:
         condition: service_healthy
     ports:
       - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/').read()",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  seed:
+    build:
+      context: ./backend
+    container_name: carecircle-seed
+    command: ["uv", "run", "python", "seed.py"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: "no"
 
   frontend:
     build:
@@ -37,7 +59,8 @@ services:
     container_name: carecircle-frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      seed:
+        condition: service_completed_successfully
     ports:
       - "5173:80"
 
