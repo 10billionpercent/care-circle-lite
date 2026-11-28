@@ -16,6 +16,7 @@ from models import (
     recipient_caregivers,
 )
 from schemas import TaskCreate, TaskUpdate, TaskComplete, TaskResponse, TodayResponse
+from task_utils import categorize_tasks
 
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
@@ -383,29 +384,14 @@ async def complete_task(
 
 @router.get("/today", response_model=TodayResponse)
 def get_today(db: Session = Depends(get_db)):
-    now = datetime.now(timezone.utc)
-    today = now.date()
-
+    today = datetime.now(timezone.utc).date()
     tasks = db.query(Task).all()
 
-    overdue = []
-    due = []
-    done = []
-
-    for task in tasks:
-        if task.status == TaskStatus.COMPLETED:
-            if task.completed_at and task.completed_at.date() == today:
-                done.append(task)
-
-        elif task.due_at < now:
-            overdue.append(task)
-
-        elif task.due_at.date() == today:
-            due.append(task)
+    buckets = categorize_tasks(tasks)
 
     return TodayResponse(
         date=today,
-        overdue=overdue,
-        due=due,
-        done=done,
+        overdue=buckets["overdue"],
+        due=buckets["due"],
+        done=buckets["done"],
     )
