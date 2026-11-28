@@ -68,7 +68,7 @@ class CareRecipient(Base):
     allergies: Mapped[str | None] = mapped_column(
         Text, nullable=True
     )
-    care_notes: Mapped[str | None] = mapped_column(
+    care_guide: Mapped[str | None] = mapped_column(
         Text, nullable=True
     )
 
@@ -103,7 +103,7 @@ class Caregiver(Base):
         nullable=False,
         default="Generally available in the evenings",
     )
-    caregiver_notes: Mapped[str | None] = mapped_column(
+    strengths: Mapped[str | None] = mapped_column(
         Text, nullable=True
     )
 

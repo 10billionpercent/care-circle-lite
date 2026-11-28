@@ -21,7 +21,7 @@ def create_recipient(payload: CareRecipientCreate, db: Session = Depends(get_db)
         date_of_birth=payload.date_of_birth,
         medical_conditions=payload.medical_conditions,
         allergies=payload.allergies,
-        care_notes=payload.care_notes,
+        care_guide=payload.care_guide,
     )
 
     db.add(recipient)

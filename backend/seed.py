@@ -1,4 +1,3 @@
-
 from datetime import date, datetime, timedelta, timezone
 
 from database import SessionLocal
@@ -26,9 +25,11 @@ def seed():
             date_of_birth=date(1954, 3, 14),
             medical_conditions="Arthritis, hypertension",
             allergies="Peanuts",
-            care_notes=(
+            care_guide=(
                 "Has reduced mobility and prefers home-cooked meals. "
-                "May need assistance with errands and appointments."
+                "May need assistance with errands and appointments. "
+                "A retired physician who occasionally advises her family "
+                "on health matters, but now needs support with her own care."
             ),
         )
         db.add(recipient)
@@ -44,49 +45,57 @@ def seed():
                     "Usually available in the evenings, but may have "
                     "occasional overtime."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Prefers practical, hands-on tasks and errands. "
                     "Avoid scheduling tasks during workshop hours."
                 ),
             },
             {
                 "name": "Tohru Honda",
-                "occupation": "Doctor",
+                "occupation": "Consultant Physician",
                 "availability": (
-                    "Works hospital shifts. Availability varies depending "
-                    "on shift timings. Usually able to help on some "
-                    "weekday evenings or days off."
+                    "Works as a consultant physician with a demanding "
+                    "schedule. Availability varies depending on consultations "
+                    "and hospital commitments. Usually able to help on "
+                    "some weekday evenings or days off."
                 ),
-                "caregiver_notes": (
-                    "Comfortable helping with appointments and health-related "
-                    "coordination, but should not be assumed to be available "
-                    "just because of her profession."
+                "strengths": (
+                    "Fumiko's granddaughter. Helps coordinate medical "
+                    "appointments and understand care requirements. Her "
+                    "medical background is helpful, but her availability "
+                    "should not be assumed based on her profession."
                 ),
             },
             {
-                "name": "Yuki Sohma",
-                "occupation": "Chef",
+                "name": "Yuki Honda",
+                "occupation": "Tiffin Service Owner",
                 "availability": (
-                    "Restaurant kitchen shifts can be demanding. "
-                    "Usually has more availability on selected mornings "
-                    "or days off."
+                    "Runs a popular home-style tiffin service. Busy with "
+                    "meal preparation, menu planning, orders and deliveries, "
+                    "especially during lunch hours. Usually has more "
+                    "availability outside business hours or on lighter days."
                 ),
-                "caregiver_notes": (
-                    "Enjoys preparing meals and planning food-related tasks. "
-                    "Needs advance notice for commitments."
+                "strengths": (
+                    "Fumiko's grandchild and runs a well-loved tiffin "
+                    "service featuring home-style meals. Fumiko helped "
+                    "develop several family recipes and still offers "
+                    "cooking advice. Yuki can help with meal planning "
+                    "and food-related tasks, but business commitments "
+                    "may limit availability."
                 ),
             },
             {
                 "name": "Machi Kuragi",
-                "occupation": "Master's student",
+                "occupation": "Master's Student",
                 "availability": (
                     "Balances coursework, research and deadlines. "
                     "Generally available during selected evenings, "
                     "but availability varies during busy academic periods."
                 ),
-                "caregiver_notes": (
+                "strengths": (
                     "Prefers manageable tasks with predictable timings "
-                    "and advance notice."
+                    "and advance notice. Can help organize household "
+                    "requirements, appointments and routine tasks."
                 ),
             },
             {
@@ -97,21 +106,26 @@ def seed():
                     "and other professional commitments. Availability "
                     "changes week to week."
                 ),
-                "caregiver_notes": (
-                    "Can help with errands when his schedule permits. "
-                    "Confirm availability before assigning time-sensitive tasks."
+                "strengths": (
+                    "Can help with errands, shopping and occasional "
+                    "household tasks when his schedule permits. Confirm "
+                    "availability before assigning time-sensitive tasks."
                 ),
             },
             {
                 "name": "Akito Sohma",
-                "occupation": "Real estate investor & property manager",
+                "occupation": "Real Estate Investor & Property Manager",
                 "availability": (
-                    "Generally flexible schedule, but availability can change "
-                    "unexpectedly due to tenant issues or property-related matters."
+                    "Generally flexible, but availability can change "
+                    "unexpectedly due to tenant issues, property-related "
+                    "matters and business commitments."
                 ),
-                "caregiver_notes": (
-                    "Handles property operations and tenant matters. Can help "
-                    "with planned tasks but may have unexpected commitments."
+                "strengths": (
+                    "Coordinates household finances and care-related "
+                    "expenses. Keeps track of recurring payments, helps "
+                    "plan for upcoming medical and household costs, and "
+                    "handles financial arrangements when needed. Can help "
+                    "organize budgeting for Fumiko's ongoing care."
                 ),
             },
         ]
@@ -141,23 +155,33 @@ def seed():
             },
             {
                 "title": "Doctor's appointment",
-                "description": "Accompany Fumiko to her scheduled check-up.",
+                "description": (
+                    "Accompany Fumiko to her scheduled check-up. "
+                    "Tohru can help coordinate any follow-up care."
+                ),
                 "task_type": TaskType.APPOINTMENT,
                 "due_at": now + timedelta(hours=3),
                 "assigned_to": "Tohru Honda",
                 "status": TaskStatus.PENDING,
             },
             {
-                "title": "Prepare lunch",
-                "description": "Prepare lunch and make sure Fumiko has eaten.",
+                "title": "Arrange lunch for Fumiko",
+                "description": (
+                    "Make sure Fumiko has lunch. Yuki may arrange a meal "
+                    "from the tiffin kitchen or coordinate with the family "
+                    "depending on the day's orders."
+                ),
                 "task_type": TaskType.OTHER,
                 "due_at": now + timedelta(hours=1),
-                "assigned_to": "Yuki Sohma",
+                "assigned_to": "Yuki Honda",
                 "status": TaskStatus.PENDING,
             },
             {
                 "title": "Daily check-in",
-                "description": "Check in with Fumiko and see how she is feeling.",
+                "description": (
+                    "Check in with Fumiko and see how she is feeling "
+                    "and whether she needs anything."
+                ),
                 "task_type": TaskType.CHECK_IN,
                 "due_at": now + timedelta(hours=4),
                 "assigned_to": "Machi Kuragi",
@@ -175,7 +199,10 @@ def seed():
             },
             {
                 "title": "Buy groceries",
-                "description": "Pick up fresh groceries for the household.",
+                "description": (
+                    "Pick up fresh groceries and household essentials "
+                    "for Fumiko."
+                ),
                 "task_type": TaskType.OTHER,
                 "due_at": now - timedelta(minutes=30),
                 "assigned_to": "Ayame Sohma",
