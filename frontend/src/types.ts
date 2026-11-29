@@ -145,3 +145,11 @@ export interface AIInteractionDetail extends AIInteractionLog {
   context: Record<string, unknown>;
   answer: string;
 }
+
+// ─────────────────────────────────────────────
+// Encouragement
+// ─────────────────────────────────────────────
+
+export interface EncouragementResponse {
+  message: string;
+}

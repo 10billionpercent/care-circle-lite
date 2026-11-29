@@ -17,12 +17,13 @@ export function Logo({
 }: LogoProps) {
   return (
     <svg
-      width={size}
-      height={size}
-      viewBox="0 0 256 256"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle cx="128" cy="128" r="128" fill={accent} />
+  width={size}
+  height={size}
+  viewBox="0 0 256 256"
+  xmlns="http://www.w3.org/2000/svg"
+  className="shrink-0 block"
+>
+      <circle cx="128" cy="128" r="118" fill={accent} />
 
       <path
         d={heartPath}

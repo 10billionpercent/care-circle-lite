@@ -1,45 +1,39 @@
-import { useEffect } from "react";
-import { updateFavicon } from "./lib/favicon";
-import { Logo } from "./components/Logo";
+import { useEffect, useState } from "react";
+import { CaregiverProvider } from "./context/CaregiverContext";
+import { Navbar } from "./components/Navbar";
+import { EncouragementCard } from "./components/EncouragementCard";
+import { getEncouragement } from "./services/assistant";
+import type { EncouragementResponse } from "./types";
 
 function App() {
+  const [encouragement, setEncouragement] =
+    useState<EncouragementResponse | null>(null);
+
   useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
+    async function fetchEncouragement() {
+      try {
+        const data = await getEncouragement();
+        setEncouragement(data);
+      } catch (error) {
+        console.error("Failed to get encouragement:", error);
+      }
+    }
 
-    const accent = styles.getPropertyValue("--color-sage").trim();
-    const background = styles.getPropertyValue("--color-background").trim();
-
-    updateFavicon(accent, background);
+    fetchEncouragement();
   }, []);
+
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-8 p-8">
-      <div className="text-center">
-        <Logo size={120} />
+    <CaregiverProvider>
+      <div className="min-h-screen bg-background">
+        <Navbar />
 
-        <h1 className="font-display text-5xl text-sage">
-          CareCircle
-        </h1>
-
-        <p className="font-sans text-text-secondary text-base mt-2">
-          A little care goes a long way.
-        </p>
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          {encouragement && (
+            <EncouragementCard message={encouragement.message} />
+          )}
+        </main>
       </div>
-
-      <div className="bg-surface border border-border rounded-2xl p-6 max-w-md w-full">
-        <h2 className="font-display text-2xl text-text-primary">
-          Today's care
-        </h2>
-
-        <p className="font-sans text-sm text-text-secondary mt-2">
-          Your theme is now working. Colors, typography, and surfaces
-          are all coming from your design tokens.
-        </p>
-
-        <button className="mt-5 bg-sage text-background font-sans text-sm font-bold px-4 py-2 rounded-lg">
-          Looking good 🌱
-        </button>
-      </div>
-    </div>
+    </CaregiverProvider>
   );
 }
 
