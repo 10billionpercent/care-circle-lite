@@ -141,7 +141,31 @@ def raise_validation_errors(errors: list[dict]):
 # Create task
 # -------------------------
 
-@router.post("/", response_model=TaskResponse, status_code=201)
+@router.post(
+    "/',
+    response_model=TaskResponse,
+    status_code=201,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": TaskCreate.model_json_schema()
+                }
+            }
+        },
+        "responses": {
+    422: {
+        "description": "Validation errors",
+        "content": {
+            "application/json": {
+                "schema": APIValidationError.model_json_schema()
+            }
+        }
+    }
+}
+    },
+)
 async def create_task(
     request: Request,
     db: Session = Depends(get_db),
@@ -235,7 +259,30 @@ def list_tasks(
 # Update task
 # -------------------------
 
-@router.patch("/{task_id}", response_model=TaskResponse)
+@router.patch(
+    "/{task_id}",
+    response_model=TaskResponse,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": TaskUpdate.model_json_schema()
+                }
+            }
+        },
+        "responses": {
+    422: {
+        "description": "Validation errors",
+        "content": {
+            "application/json": {
+                "schema": APIValidationError.model_json_schema()
+            }
+        }
+    }
+}
+    },
+)
 async def update_task(
     task_id: UUID,
     request: Request,
@@ -310,7 +357,28 @@ async def update_task(
 # Complete task
 # -------------------------
 
-@router.post("/{task_id}/complete", response_model=TaskResponse)
+@router.post("/{task_id}/complete", 
+response_model=TaskResponse, 
+openapi_extra={
+    "requestBody": {
+        "required": True,
+        "content": {
+            "application/json": {
+                "schema": TaskComplete.model_json_schema()
+            }
+        }
+    },
+    "responses": {
+    422: {
+        "description": "Validation errors",
+        "content": {
+            "application/json": {
+                "schema": APIValidationError.model_json_schema()
+            }
+        }
+    }
+}
+})
 async def complete_task(
     task_id: UUID,
     request: Request,
