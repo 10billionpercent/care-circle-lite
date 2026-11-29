@@ -126,6 +126,7 @@ class CaregiverLink(BaseModel):
 
 class CaregiverCreate(BaseModel):
     name: str
+    occupation: str | None = None
     availability: str = DEFAULT_AVAILABILITY
     strengths: str | None = None
 
@@ -161,6 +162,7 @@ class CaregiverResponse(BaseModel):
     name: str
     availability: str
     strengths: str | None
+    occupation: str | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
