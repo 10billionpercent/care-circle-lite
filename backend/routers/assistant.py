@@ -2,7 +2,6 @@ import json
 import time
 from uuid import UUID
 from pydantic import BaseModel
-from sqlalchemy.exc import IntegrityError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -47,22 +46,7 @@ def is_retryable_error(exc: Exception) -> bool:
     return type(exc).__name__ in retryable_errors
 
 
-@router.post(
-    "/ask",
-    responses={
-        200: {
-            "description": "Server-sent event stream",
-            "content": {
-                "text/event-stream": {
-                    "schema": {
-                        "type": "string",
-                            "description": "SSE stream containing token, error, and done events."
-                    }
-                }
-            }
-        }
-    },
-)   
+@router.post("/ask")
 def ask(request: AskRequest, db: Session = Depends(get_db)):
     try:
         context = build_context(db, request.recipient_id)
@@ -208,10 +192,7 @@ def get_interaction_log(
 
     return interaction
 
-@router.get(
-    "/encouragement",
-    response_model=EncouragementResponse,
-)
+@router.get("/encouragement")
 def get_encouragement(db: Session = Depends(get_db)):
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
 

@@ -326,10 +326,10 @@ class TaskCreate(BaseModel):
 
 
 class TaskUpdate(BaseModel):
-    title: str 
+    title: str | None = None
     description: str | None = None
     task_type: TaskType | None = None
-    due_at: datetime 
+    due_at: datetime | None = None
     assigned_to_id: UUID | None = None
 
     @field_validator("title")
@@ -406,6 +406,12 @@ class TodayResponse(BaseModel):
 
 # AI interaction log endpoints
 
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+
+
 class AIInteractionLog(BaseModel):
     id: UUID
     question: str
@@ -419,18 +425,3 @@ class AIInteractionLog(BaseModel):
 class AIInteractionDetail(AIInteractionLog):
     context: dict
     answer: str
-
-class FieldError(BaseModel):
-    field: str | None = None
-    message: str
-
-
-class APIValidationError(BaseModel):
-    detail: list[FieldError]
-
-
-class EncouragementResponse(BaseModel):
-    message: str
-    model: str
-    generated_for: date
-    cached: bool
