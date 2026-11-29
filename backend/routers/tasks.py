@@ -142,7 +142,7 @@ def raise_validation_errors(errors: list[dict]):
 # -------------------------
 
 @router.post(
-    "/',
+    "/",
     response_model=TaskResponse,
     status_code=201,
     openapi_extra={
