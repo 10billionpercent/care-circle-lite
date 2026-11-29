@@ -16,7 +16,7 @@ from ai.config import client, MODELS
 from ai.prompts import SYSTEM_PROMPT, ENCOURAGEMENT_PROMPT
 from ai.context_builder import build_context
 from models import AIInteraction, EncouragementCache
-from schemas import AIInteractionLog, AIInteractionDetail, EncouragementResponse
+from schemas import AIInteractionLog, AIInteractionDetail
 
 
 router = APIRouter(prefix="/assistant", tags=["Assistant"])

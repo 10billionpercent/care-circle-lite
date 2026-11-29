@@ -15,7 +15,7 @@ from models import (
     TaskStatus,
     recipient_caregivers,
 )
-from schemas import TaskCreate, TaskUpdate, TaskComplete, TaskResponse, TodayResponse, APIValidationError
+from schemas import TaskCreate, TaskUpdate, TaskComplete, TaskResponse, TodayResponse
 from task_utils import categorize_tasks
 
 
