@@ -2,15 +2,21 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from coolswagger import coolswagger_router
+from database import create_tables  
 
 from routers import recipients, caregivers, tasks, assistant
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_tables()
+    yield
 
 app = FastAPI(
     title="CareCircle Lite",
     description="A shared space for coordinating family care.",
     version="0.1.0",
     docs_url=None,
+    lifespan=lifespan,
 )
 
 @app.exception_handler(RequestValidationError)
