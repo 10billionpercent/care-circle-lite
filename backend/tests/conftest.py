@@ -3,8 +3,19 @@ import sys
 import os
 from pathlib import Path
 from collections.abc import Generator
+from getpass import getpass
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+if not GROQ_API_KEY:
+    GROQ_API_KEY = getpass("Enter your Groq API key for testing: ").strip()
+
+    if not GROQ_API_KEY:
+        raise RuntimeError("GROQ_API_KEY is required to run tests.")
+
+    os.environ["GROQ_API_KEY"] = GROQ_API_KEY
 
 import pytest
 from fastapi.testclient import TestClient
