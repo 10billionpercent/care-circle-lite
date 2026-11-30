@@ -254,10 +254,6 @@ const canSubmit =
             {isEditing ? "Save changes" : "Add task"}
           </button>
         </div>
-
-        <p className="text-xs text-text-muted">
-          Ctrl + Enter to save · Esc to cancel
-        </p>
       </div>
     </motion.div>
   );

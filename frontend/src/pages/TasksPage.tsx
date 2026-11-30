@@ -30,6 +30,7 @@ import { getEncouragement } from "../services/assistant";
 
 import { useCaregiver } from "../context/CaregiverContext";
 import { getApiErrorMessage } from "../lib/apiError";
+import { Toast } from "../components/Toast";
 
 export default function TasksPage() {
   const { caregivers, activeCaregiver } = useCaregiver();
@@ -43,7 +44,10 @@ export default function TasksPage() {
     useState<EncouragementResponse | null>(null);
 
   const [loading, setLoading] = useState(true);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<{
+  message: string;
+  type: "success" | "error";
+} | null>(null);
 
   const [showComposer, setShowComposer] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -52,12 +56,12 @@ export default function TasksPage() {
   const [showAskAI, setShowAskAI] = useState(false);
 
   // Auto-dismiss toast
-  useEffect(() => {
-    if (!toast) return;
+useEffect(() => {
+  if (!toast) return;
 
-    const timer = setTimeout(() => setToast(""), 4000);
-    return () => clearTimeout(timer);
-  }, [toast]);
+  const timer = setTimeout(() => setToast(null), 4000);
+  return () => clearTimeout(timer);
+}, [toast]);
 
   // Refresh tasks
   const refreshTasks = useCallback(async () => {
@@ -69,9 +73,10 @@ export default function TasksPage() {
       setDone(data.done);
     } catch (err) {
       console.error(err);
-      setToast(
-        getApiErrorMessage(err, "Couldn't load tasks. Please try again.")
-      );
+      setToast({
+  message: getApiErrorMessage(err, "Couldn't load tasks. Please try again."),
+  type: "error",
+});
     }
   }, []);
 
@@ -86,9 +91,10 @@ export default function TasksPage() {
         setDone(tasks.done);
       } catch (err) {
         console.error("Failed to load today's tasks:", err);
-        setToast(
-          getApiErrorMessage(err, "Couldn't load tasks. Please try again.")
-        );
+        setToast({
+  message: getApiErrorMessage(err, "Couldn't load tasks. Please try again."),
+  type: "error",
+});
       }
 
       try {
@@ -96,12 +102,13 @@ export default function TasksPage() {
         setRecipients(data);
       } catch (err) {
         console.error("Failed to load care recipients:", err);
-        setToast(
-          getApiErrorMessage(
-            err,
-            "Care recipient information couldn't be loaded."
-          )
-        );
+       setToast({
+  message: getApiErrorMessage(
+    err,
+    "Care recipient information couldn't be loaded."
+  ),
+  type: "error",
+});
       } finally {
         setLoading(false);
       }
@@ -150,11 +157,14 @@ export default function TasksPage() {
       });
 
       setShowComposer(false);
-      await refreshTasks();
+setToast({ message: "Task created successfully!", type: "success" });
+await refreshTasks();
     } catch (err) {
       console.error(err);
-      setToast(getApiErrorMessage(err, "Couldn't create the task."));
-    }
+setToast({
+  message: getApiErrorMessage(err, "Couldn't create the task."),
+  type: "error",
+});    }
   }
 
   async function handleEdit(
@@ -175,29 +185,37 @@ export default function TasksPage() {
       });
 
       setEditingTask(null);
-      await refreshTasks();
+setToast({ message: "Task updated successfully!", type: "success" });
+await refreshTasks();
     } catch (err) {
       console.error(err);
-      setToast(getApiErrorMessage(err, "Couldn't update the task."));
-    }
+setToast({
+  message: getApiErrorMessage(err, "Couldn't update the task."),
+  type: "error",
+});    }
   }
 
   async function handleComplete(task: Task) {
     if (!activeCaregiver) {
-      setToast("Select a caregiver before completing a task.");
-      return;
+setToast({
+  message: "Select a caregiver before completing a task.",
+  type: "error",
+});      return;
     }
 
     try {
       await completeTask(task.id, {
-        completed_by_id: activeCaregiver.id,
-      });
+  completed_by_id: activeCaregiver.id,
+});
 
-      await refreshTasks();
+setToast({ message: "Task completed!", type: "success" });
+await refreshTasks();
     } catch (err) {
       console.error(err);
-      setToast(getApiErrorMessage(err, "Couldn't complete the task."));
-    }
+setToast({
+  message: getApiErrorMessage(err, "Couldn't complete the task."),
+  type: "error",
+});    }
   }
 
   if (loading) {
@@ -216,38 +234,13 @@ export default function TasksPage() {
       )}
 
       {/* Floating error toast */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            key="toast"
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className="fixed right-4 top-10 z-[100] flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-red-400 bg-surface px-4 py-3 shadow-xl sm:right-6 sm:top-6 sm:max-w-md"
-          >
-            <WarningCircleIcon
-              size={20}
-              weight="fill"
-              className="mt-0.5 shrink-0 text-red-400"
-            />
-
-            <p className="min-w-0 flex-1 text-sm leading-relaxed text-text-primary">
-              {toast}
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setToast("")}
-              aria-label="Dismiss notification"
-              className="shrink-0 rounded-md p-1 text-text-muted transition hover:bg-surface-hover hover:text-text-primary"
-            >
-              <XIcon size={16} />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
+      {toast && (
+  <Toast
+    message={toast.message}
+    type={toast.type}
+    onClose={() => setToast(null)}
+  />
+)}
       {/* Header */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
