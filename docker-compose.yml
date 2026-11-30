@@ -11,7 +11,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U carecircle -d carecircle"]
       interval: 5s
@@ -80,6 +80,8 @@ services:
       context: ./backend
     container_name: carecircle-seed
     command: ["uv", "run", "python", "seed.py"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://carecircle:carecircle@db:5432/carecircle
     depends_on:
       backend:
         condition: service_healthy
