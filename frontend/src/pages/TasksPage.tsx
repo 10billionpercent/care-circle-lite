@@ -1,9 +1,24 @@
-
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, } from "framer-motion";
-import { PlusIcon, XIcon } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  PlusIcon,
+  XIcon,
+  SparkleIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
 
-import type { Task, CareRecipient, TaskType } from "../types";
+import AskAI from "../components/AskAI";
+import { EncouragementCard } from "../components/EncouragementCard";
+import TaskSection from "../components/TaskSection";
+import TaskComposer from "../components/TaskComposer";
+
+import type {
+  Task,
+  CareRecipient,
+  TaskType,
+  EncouragementResponse,
+} from "../types";
+
 import {
   getTodayTasks,
   createTask,
@@ -11,10 +26,10 @@ import {
   completeTask,
 } from "../services/tasks";
 import { getRecipients } from "../services/recipients";
-import  TaskSection from "../components/TaskSection";
-import { useCaregiver } from "../context/CaregiverContext";
+import { getEncouragement } from "../services/assistant";
 
-import TaskComposer from "../components/TaskComposer";
+import { useCaregiver } from "../context/CaregiverContext";
+import { getApiErrorMessage } from "../lib/apiError";
 
 export default function TasksPage() {
   const { caregivers, activeCaregiver } = useCaregiver();
@@ -24,56 +39,97 @@ export default function TasksPage() {
   const [due, setDue] = useState<Task[]>([]);
   const [done, setDone] = useState<Task[]>([]);
 
-  const [loading, setLoading] = useState(true);
-  const [taskError, setTaskError] = useState("");
-  const [recipientError, setRecipientError] = useState("");
+  const [encouragement, setEncouragement] =
+    useState<EncouragementResponse | null>(null);
 
-  const errors = [taskError, recipientError].filter(Boolean);
-  const error = errors.join(" ");
+  const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState("");
+
   const [showComposer, setShowComposer] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
+  const [askRecipientId, setAskRecipientId] = useState("");
+  const [showAskAI, setShowAskAI] = useState(false);
+
+  // Auto-dismiss toast
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => setToast(""), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Refresh tasks
   const refreshTasks = useCallback(async () => {
     try {
       const data = await getTodayTasks();
+
       setOverdue(data.overdue);
       setDue(data.due);
       setDone(data.done);
-      setTaskError("");
     } catch (err) {
       console.error(err);
-      setTaskError("Couldn't load tasks. Please try again.");
+      setToast(
+        getApiErrorMessage(err, "Couldn't load tasks. Please try again.")
+      );
     }
   }, []);
 
-useEffect(() => {
-  async function load() {
-    try {
-      const today = await getTodayTasks();
+  // Initial data loading
+  useEffect(() => {
+    async function load() {
+      try {
+        const tasks = await getTodayTasks();
 
-      setOverdue(today.overdue);
-      setDue(today.due);
-      setDone(today.done);
-      setTaskError("");
-    } catch (err) {
-      console.error("Failed to load today's tasks:", err);
-      setTaskError("Couldn't load today's tasks. Please try again.");
+        setOverdue(tasks.overdue);
+        setDue(tasks.due);
+        setDone(tasks.done);
+      } catch (err) {
+        console.error("Failed to load today's tasks:", err);
+        setToast(
+          getApiErrorMessage(err, "Couldn't load tasks. Please try again.")
+        );
+      }
+
+      try {
+        const data = await getRecipients();
+        setRecipients(data);
+      } catch (err) {
+        console.error("Failed to load care recipients:", err);
+        setToast(
+          getApiErrorMessage(
+            err,
+            "Care recipient information couldn't be loaded."
+          )
+        );
+      } finally {
+        setLoading(false);
+      }
     }
 
-    try {
-      const recipientData = await getRecipients();
-      setRecipients(recipientData);
-      setRecipientError("");
-    } catch (err) {
-      console.error("Failed to load care recipients:", err);
-      setRecipientError("Care recipient information couldn't be loaded.");
+    load();
+  }, []);
+
+  // Fetch encouragement independently
+  useEffect(() => {
+    async function loadEncouragement() {
+      try {
+        const data = await getEncouragement();
+        setEncouragement(data);
+      } catch (err) {
+        console.error("Failed to get encouragement:", err);
+      }
     }
 
-    setLoading(false);
-  }
+    loadEncouragement();
+  }, []);
 
-  load();
-}, []);
+  // Default recipient for Ask AI
+  useEffect(() => {
+    if (!askRecipientId && recipients.length > 0) {
+      setAskRecipientId(recipients[0].id);
+    }
+  }, [recipients, askRecipientId]);
 
   async function handleAdd(
     recipientId: string,
@@ -97,7 +153,7 @@ useEffect(() => {
       await refreshTasks();
     } catch (err) {
       console.error(err);
-      setTaskError("Couldn't create the task.");
+      setToast(getApiErrorMessage(err, "Couldn't create the task."));
     }
   }
 
@@ -122,13 +178,13 @@ useEffect(() => {
       await refreshTasks();
     } catch (err) {
       console.error(err);
-      setTaskError("Couldn't update the task.");
+      setToast(getApiErrorMessage(err, "Couldn't update the task."));
     }
   }
 
   async function handleComplete(task: Task) {
     if (!activeCaregiver) {
-      setTaskError("Select a caregiver before completing a task.");
+      setToast("Select a caregiver before completing a task.");
       return;
     }
 
@@ -136,10 +192,11 @@ useEffect(() => {
       await completeTask(task.id, {
         completed_by_id: activeCaregiver.id,
       });
+
       await refreshTasks();
     } catch (err) {
       console.error(err);
-      setTaskError("Couldn't complete the task.");
+      setToast(getApiErrorMessage(err, "Couldn't complete the task."));
     }
   }
 
@@ -153,48 +210,110 @@ useEffect(() => {
 
   return (
     <div className="space-y-6">
+      {/* Encouragement */}
+      {encouragement && (
+        <EncouragementCard message={encouragement.message} />
+      )}
+
+      {/* Floating error toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key="toast"
+            initial={{ opacity: 0, y: -12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            className="fixed right-4 top-10 z-[100] flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border border-red-400 bg-surface px-4 py-3 shadow-xl sm:right-6 sm:top-6 sm:max-w-md"
+          >
+            <WarningCircleIcon
+              size={20}
+              weight="fill"
+              className="mt-0.5 shrink-0 text-red-400"
+            />
+
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-text-primary">
+              {toast}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setToast("")}
+              aria-label="Dismiss notification"
+              className="shrink-0 rounded-md p-1 text-text-muted transition hover:bg-surface-hover hover:text-text-primary"
+            >
+              <XIcon size={16} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Header */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.15em] text-sage">
             Care coordination
           </p>
+
           <h1 className="mt-1 font-display text-3xl text-text-primary sm:text-4xl">
             Today's Tasks
           </h1>
+
           <p className="mt-2 text-sm text-text-secondary">
             Little things that help keep care moving.
           </p>
         </div>
 
-        <button
-  onClick={() => {
-    setEditingTask(null);
-    setShowComposer(true);
-  }}
-  disabled={showComposer || Boolean(editingTask)}
-  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sage px-4 py-3 font-medium text-background transition hover:bg-sage-hover disabled:cursor-not-allowed disabled:opacity-50"
->
-  <PlusIcon size={18} />
-  Add Task
-</button>
+        <div className="flex shrink-0 gap-4">
+          <button
+            onClick={() => {
+              setShowAskAI((open) => !open);
+              setShowComposer(false);
+              setEditingTask(null);
+            }}
+            disabled={showComposer || Boolean(editingTask)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-medium text-text-primary transition hover:border-sage hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <SparkleIcon size={18} weight="fill" />
+            Ask AI
+          </button>
+
+          <button
+            onClick={() => {
+              setEditingTask(null);
+              setShowAskAI(false);
+              setShowComposer(true);
+            }}
+            disabled={showComposer || Boolean(editingTask)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sage px-4 py-3 font-medium text-background transition hover:bg-sage-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <PlusIcon size={18} />
+            Add Task
+          </button>
+        </div>
       </header>
 
-      {error && (
-  <div className="flex items-start justify-between gap-4 rounded-xl border border-red-900/40 bg-red-950/20 px-4 py-3 text-sm text-red-300">
-    <p>{error}</p>
+      {/* Ask AI */}
+      <AnimatePresence>
+        {showAskAI && (
+          <motion.div
+            key="ask-ai"
+            initial={{ opacity: 0, height: 0, y: -6 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden"
+          >
+            <AskAI
+              recipients={recipients}
+              initialRecipientId={askRecipientId}
+              onClose={() => setShowAskAI(false)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-    <button
-      onClick={() => {
-        setTaskError("");
-        setRecipientError("");
-      }}
-      aria-label="Dismiss error"
-      className="shrink-0 rounded-md p-1 transition hover:bg-red-900/30"
-    >
-      <XIcon size={16} />
-    </button>
-  </div>
-)}  
+      {/* Task Composer */}
       <AnimatePresence>
         {(showComposer || editingTask) && (
           <TaskComposer
@@ -212,6 +331,7 @@ useEffect(() => {
         )}
       </AnimatePresence>
 
+      {/* Task Sections */}
       <div className="grid gap-5 lg:grid-cols-3">
         <TaskSection
           title="Overdue"
