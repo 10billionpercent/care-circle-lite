@@ -298,13 +298,42 @@ Ensure API keys and other sensitive values are not committed to version control.
 
 ### Option A: Run using Docker Compose
 
-Start the application and its configured services:
+The application uses Groq for its AI assistant. Before starting the application, you'll need a Groq API key.
+
+#### 1. Create a Groq API key
+
+- Visit [Groq Console](https://console.groq.com/keys).
+- Sign in or create an account.
+- Create a new API key and copy it.
+
+#### 2. Set the API key in your terminal
+
+From the project root, export your API key:
+
+```bash
+export GROQ_API_KEY="your_groq_api_key"
+```
+
+This makes the key available to Docker Compose for the current terminal session.
+
+Ensure the backend service in `docker-compose.yml` forwards the variable to the container:
+
+```yaml
+environment:
+  GROQ_API_KEY: ${GROQ_API_KEY}
+```
+
+Add this to the backend's existing `environment` section.
+
+#### 3. Start the application
+
+From the project root:
 
 ```bash
 docker compose up --build
 ```
 
-The frontend is built and served through Nginx, while Docker Compose handles the backend and database services.
+Docker Compose builds and starts the configured services. The frontend is built and served through Nginx, while Docker Compose handles the backend and database services.
 
 ### Option B: Run manually
 
