@@ -159,26 +159,28 @@ export default function TaskSection({
   )}
 </span>
                 </div>
-
-                <div className="mt-3 flex justify-end gap-2 border-t border-border-subtle pt-3">
                   {task.status !== "completed" && (
-                    <button
-                      onClick={() => onComplete(task)}
-                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-sage transition hover:bg-surface-hover"
-                    >
-                      <CheckCircleIcon size={16} />
-                      Complete
-                    </button>
-                  )}
-
-                  <button
+                <div className="mt-3 flex justify-end gap-2 border-t border-border-subtle pt-3">
+                       <button
                     onClick={() => onEdit(task)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm text-text-secondary transition hover:bg-surface-hover hover:text-text-primary"
                   >
                     <PencilSimpleIcon size={14} />
                     Edit
                   </button>
+
+                    <button
+                      onClick={() => onComplete(task)}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-background bg-sage font-medium transition hover:bg-surface-hover hover:text-sage"
+                    >
+                      <CheckCircleIcon size={16} />
+                      Complete
+                    </button>
+
+
+               
                 </div>
+                                  )}
               </motion.article>
             </AnimatePresence>
 

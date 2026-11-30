@@ -52,7 +52,7 @@ export function EncouragementCard({
         />
 
         <span
-          className="font-sans text-[10px] font-semibold tracking-[0.16em]"
+          className="font-sans text-[11px] font-semibold tracking-[0.16em]"
           style={{ color: "var(--card-accent)" }}
         >
           {greeting}

@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarBlankIcon,
-  CaretDownIcon,
   CaretLeftIcon,
   CaretRightIcon,
   ClockIcon,

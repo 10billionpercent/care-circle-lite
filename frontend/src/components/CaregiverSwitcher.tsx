@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   CaretDownIcon,
-  CheckIcon,
   ArrowClockwiseIcon,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
@@ -142,7 +141,7 @@ export function CaregiverSwitcher() {
               className="absolute right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-xl"
             >
               <div className="px-3 py-2">
-                <p className="text-xs font-medium text-text-muted">
+                <p className="text-xs font-medium text-sage">
                   SWITCH CAREGIVER
                 </p>
               </div>
@@ -163,10 +162,10 @@ export function CaregiverSwitcher() {
                         setOpen(false);
                       }}
                       className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                        isActive
-                          ? "bg-elevated text-text-primary"
-                          : "text-text-secondary hover:bg-elevated hover:text-text-primary"
-                      }`}
+  isActive
+    ? "bg-sage text-background font-medium"
+    : "text-text-secondary hover:bg-elevated hover:text-text-primary"
+}`}
                     >
                       <img
                         src={avatar.src}
@@ -177,14 +176,6 @@ export function CaregiverSwitcher() {
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">
                         {caregiver.name}
                       </span>
-
-                      {isActive && (
-                        <CheckIcon
-                          size={18}
-                          weight="bold"
-                          className="shrink-0 text-sage"
-                        />
-                      )}
                     </motion.button>
                   );
                 })}
