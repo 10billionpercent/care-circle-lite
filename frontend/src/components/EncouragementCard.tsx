@@ -39,11 +39,11 @@ export function EncouragementCard({
 
   return (
     <section
-      className="rounded-2xl border border-border p-5 sm:p-7"
+      className="rounded-2xl border border-border p-5"
       style={{ "--card-accent": accent } as React.CSSProperties}
     >
       {/* Eyebrow */}
-      <div className="mb-4 flex items-center gap-2.5">
+      <div className="mb-1 flex items-center gap-2.5">
         <HeartIcon
           size={13}
           weight="fill"

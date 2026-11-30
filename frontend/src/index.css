@@ -76,3 +76,52 @@
     font: inherit;
   }
 }
+
+/* Hide native dropdown arrows */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+/* Hide native datetime calendar icon */
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  display: none;
+}
+
+/* Hide native datetime picker decorations */
+input[type="datetime-local"]::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* Global scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #273548 #06090f;
+}
+
+/* Chromium, Safari, Edge */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06090f;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #273548;
+  border-radius: 999px;
+  border: 2px solid #06090f;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #91a982;
+}
+
+::-webkit-scrollbar-corner {
+  background: #06090f;
+}
