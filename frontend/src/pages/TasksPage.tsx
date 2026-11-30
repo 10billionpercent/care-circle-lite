@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   PlusIcon,
-  XIcon,
   SparkleIcon,
-  WarningCircleIcon,
 } from "@phosphor-icons/react";
 
 import AskAI from "../components/AskAI";
