@@ -307,7 +307,6 @@ setToast({
       </AnimatePresence>
 
       {/* Task Composer */}
-      <AnimatePresence>
         {(showComposer || editingTask) && (
           <TaskComposer
             key={editingTask?.id ?? "new-task"}
@@ -322,7 +321,6 @@ setToast({
             onEdit={handleEdit}
           />
         )}
-      </AnimatePresence>
 
       {/* Task Sections */}
       <div className="grid gap-5 lg:grid-cols-3">

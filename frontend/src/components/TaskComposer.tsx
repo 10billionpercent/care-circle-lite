@@ -143,13 +143,13 @@ const canSubmit =
 
   return (
     <motion.div
-      initial={{ opacity: 0, height: 0, y: -6 }}
-      animate={{ opacity: 1, height: "auto", y: 0 }}
-      exit={{ opacity: 0, height: 0, y: -6 }}
-      transition={{ duration: 0.25 }}
-      className="rounded-2xl border border-border bg-surface"
-      onKeyDown={handleKeyDown}
-    >
+  initial={{ opacity: 0, y: -6 }}
+  animate={{ opacity: 1, y: 0 }}
+  exit={{ opacity: 0 }}
+  transition={{ duration: 0.2 }}
+  className="rounded-2xl border border-border bg-surface"
+  onKeyDown={handleKeyDown}
+>
       <div className="grid gap-4 p-4 sm:p-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-sage">
           {isEditing ? "Editing task" : "New task"}
