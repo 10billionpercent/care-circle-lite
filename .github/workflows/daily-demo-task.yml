@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
 
       - name: Generate daily demo task
-        run: python scripts/generate_demo_task.py
+        run: python backend/scripts/generate_demo_task.py
         env:
           CARE_CIRCLE_API_URL: ${{ secrets.CARE_CIRCLE_API_URL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
