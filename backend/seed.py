@@ -63,7 +63,7 @@ def seed():
                 ),
             },
             {
-                "name": "Yuki Sohma",
+                "name": "Yuki Honda",
                 "occupation": "Chef",
                 "availability": (
                     "Restaurant kitchen shifts can be demanding. "
@@ -152,7 +152,7 @@ def seed():
                 "description": "Prepare lunch and make sure Fumiko has eaten.",
                 "task_type": TaskType.OTHER,
                 "due_at": now + timedelta(hours=2),
-                "assigned_to": "Yuki Sohma",
+                "assigned_to": "Yuki Honda",
                 "status": TaskStatus.PENDING,
             },
             {
