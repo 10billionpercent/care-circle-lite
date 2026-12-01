@@ -488,29 +488,32 @@ This reflects the way I currently approach development, including the workflow I
 
 These are potential improvements identified during development. They are **not presented as completed features**.
 
-### 1. Structured Response Metadata for Frontend Integration
+### 1. Structured API Responses & Result Metadata
 
-Introduce a consistent approach to returning structured metadata across API endpoints, rather than limiting responses to only the primary data payload.
+Introduce a consistent response structure across API endpoints that returns the primary data alongside relevant metadata describing the result set and the request.
 
-Potential metadata includes:
+This could include information such as:
 
-- Item counts
-- Pagination details
-- Model information
-- Request latency
-- Caching status
+- Total elements and result counts
+- Pagination details, such as current page, page size, total pages, and whether another page exists
+- Sorting configuration and applied sort criteria
+- Search parameters and searchable fields
+- Applied filters
 - Endpoint-specific metadata
 
-This idea was influenced by my experience working on BondScanner, where structured metadata alongside the main data made frontend integration easier and more predictable.
+This idea was influenced by my experience working with BondScanner, where API responses included metadata alongside the actual data. For example, information such as `totalElements`, pagination details, sorting configuration, search parameters, and applied filters were returned as part of the response.
 
-For example, providing array counts directly in the API response meant that the frontend did not always need to independently derive this information by inspecting the returned arrays.
+Having this information available directly from the API meant that the frontend could use it without independently deriving or reconstructing the state of the returned result set.
 
 Applying a similar approach to CareCircle could:
 
-- Reduce redundant frontend calculations.
-- Improve consistency in response handling.
-- Make frontend-backend integration more predictable.
-- Establish a more extensible response structure as the application grows.
+- Reduce redundant calculations on the frontend.
+- Keep pagination, filtering, and sorting state consistent with the backend.
+- Make API responses more predictable across endpoints.
+- Simplify frontend integration by providing the information required to render and manage a result set directly from the response.
+- Establish a reusable response structure that can accommodate additional metadata as the application evolves.
+
+The goal would be to make API responses more descriptive and self-contained, with the data and its associated metadata providing a clearer contract between the backend and frontend.
 
 ### 2. Prompt Injection Protection with Prompt Guard
 
