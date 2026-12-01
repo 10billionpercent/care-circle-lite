@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 
 import { CaregiverProvider } from "./context/CaregiverContext";
 import { Navbar } from "./components/Navbar";
@@ -8,6 +9,14 @@ import LogsPage from "./pages/LogsPage";
 import LogDetailPage from "./pages/LogDetailPage";
 
 function AppContent() {
+  const location = useLocation();
+
+  useEffect(() => {
+    document.title = location.pathname.startsWith("/logs")
+      ? "CareCircle Lite Logs"
+      : "CareCircle Lite";
+  }, [location.pathname]);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
