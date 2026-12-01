@@ -442,6 +442,22 @@ The application uses error handling around API operations and reusable toast not
 
 Docker Compose provides a repeatable development environment for the backend infrastructure and database, reducing manual setup requirements.
 
+### Automated Daily Demo Data
+
+The live demo uses a persistent database, which means the tasks created during initial seeding don't automatically refresh as the date changes. Over time, this could leave the **Due** section empty when someone visits the application, making it harder to demonstrate the task management workflow using the live deployment.
+
+I also wanted to continue using the deployed application for my own testing without having to repeatedly reseed the database, reset existing data, or manually create tasks just to keep the demo populated.
+
+To address this, I added a daily task generation workflow using GitHub Actions.
+
+The workflow runs once a day and can also be triggered manually. It uses a Python script to retrieve the existing caregiving context from the backend, generates a relevant task using Groq, and creates it through the existing task creation API. The task is scheduled for later that day, ensuring it appears in the **Due** section.
+
+A daily marker is included to prevent the workflow from creating duplicate demo tasks if it is triggered multiple times on the same day.
+
+This allows the live demo to remain populated with a relevant task each day while preserving existing database records and avoiding unnecessary reseeding. It also means that reviewers can explore the deployed application without depending on when the database was initially seeded or when I last manually updated it.
+
+**Implementation:** GitHub Actions (scheduled workflow), Python, Groq API, existing FastAPI task endpoint.
+
 ---
 
 ## AI Tools & Usage Disclosure
