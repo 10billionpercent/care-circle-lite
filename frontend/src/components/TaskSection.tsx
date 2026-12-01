@@ -38,6 +38,10 @@ export default function TaskSection({
     ? caregivers.find((caregiver) => caregiver.id === task.assigned_to_id)
     : undefined;
 
+  const completedCaregiver = task
+  ? caregivers.find((caregiver) => caregiver.id === task.completed_by_id)
+  : undefined;
+
   const recipient = task
     ? recipients.find((recipient) => recipient.id === task.recipient_id)
     : undefined;
@@ -158,6 +162,17 @@ export default function TaskSection({
     <span className="text-text-muted">Assigned to nobody</span>
   )}
 </span>
+
+{task.status === "completed" && completedCaregiver && (
+  <span className="inline-flex items-center gap-2">
+    <img
+      src={getCaregiverAvatar(completedCaregiver.name).src}
+      alt=""
+      className="h-6 w-6 shrink-0 rounded-full border border-border object-cover"
+    />
+    <span>Completed by {completedCaregiver.name}</span>
+  </span>
+)}
                 </div>
                   {task.status !== "completed" && (
                 <div className="mt-3 flex justify-end gap-2 border-t border-border-subtle pt-3">
